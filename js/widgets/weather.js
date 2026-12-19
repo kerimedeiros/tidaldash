@@ -13,7 +13,7 @@ export function weather() {
   if (!wx) return '<p class="muted">Loading the forecast\u2026</p>';
   if (wx.failed) {
     return `
-      <p class="muted">The National Weather Service has no forecast for this station right now.</p>
+      <p class="muted">${navigator.onLine ? 'The National Weather Service has no forecast for this station right now.' : 'The weather needs an internet connection.'}</p>
       <div class="list after-text">${waterTemperature()}</div>`;
   }
   const { hourly, daily } = wx.data;
@@ -33,7 +33,8 @@ export function weather() {
 }
 
 function currentWeather(hourly) {
-  const hour = hourly.find((period) => period.end > Date.now()) ?? hourly[0];
+  const hour = hourly.find((period) => period.end > Date.now());
+  if (!hour) return ''; // a saved forecast that has run out
   const speed = wind(hour.wind);
   return `
     <div class="hero current">

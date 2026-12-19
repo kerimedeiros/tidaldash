@@ -1,6 +1,6 @@
 // Keeps a copy of the app's own files so it opens without a signal.
 // Network first: you always get the newest version when online. NOAA data is saved separately, in js/store.js.
-const CACHE = 'tidaldash-v27';
+const CACHE = 'tidaldash-v28';
 const FILES = [
   './',
   'index.html',

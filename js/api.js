@@ -1,5 +1,5 @@
 // NOAA CO-OPS (tides, water temperature) and the National Weather Service. Free, no key, called from the browser.
-import { HOUR, DAY, parseRows, milesBetween, tidyName } from './lib.js';
+import { MIN, HOUR, DAY, parseRows, milesBetween, tidyName } from './lib.js';
 import { cacheGet, cacheSet } from './store.js';
 
 const DATA =
@@ -54,21 +54,45 @@ export function stations() {
   return stationList;
 }
 
-/** Ten days of predictions starting the day before `from`. */
+const TIDE_DAYS = 14;
+const dateKey = (t) => new Date(t).toISOString().slice(0, 10).replaceAll('-', '');
+
+/** Two weeks of predictions starting the day before `from`. The extra days are for opening the app offline later. */
 export async function tides(station, from) {
-  const begin = new Date(from - DAY).toISOString().slice(0, 10).replaceAll('-', '');
-  const url = `${DATA}&product=predictions&datum=MLLW&station=${station.id}&begin_date=${begin}&range=240&interval=`;
-  return cached(`tide.${station.id}.${begin}`, 7 * DAY, async () => {
-    // Subordinate stations (type S) only publish highs and lows. Reference stations also have a full curve.
-    const [hilo, curve] = await Promise.all([
-      getJSON(url + 'hilo'),
-      station.type === 'R' ? getJSON(url + '15').catch(() => null) : null,
-    ]);
-    const peaks = parseRows(hilo.predictions || []);
-    if (peaks.length < 2) throw new Error('NOAA has no predictions for this station on these dates');
-    return { peaks, curve: curve?.predictions ? parseRows(curve.predictions).map((p) => [p.t / 60000, p.v]) : null };
-  }).then((r) => ({ ...r, peaks: r.data.peaks, curve: r.data.curve?.map(([t, v]) => ({ t: t * 60000, v })) ?? null }));
+  const begin = from - DAY;
+  const key = (t) => `tide.${station.id}.${dateKey(t)}`;
+  try {
+    return unpackTides(await cached(key(begin), 7 * DAY, () => downloadTides(station, begin)));
+  } catch (error) {
+    // No signal? A download from an earlier day still works if it covers the whole week on screen.
+    for (let daysAgo = 1; daysAgo < TIDE_DAYS; daysAgo++) {
+      const saved = cacheGet(key(begin - daysAgo * DAY));
+      if (saved?.data.peaks.at(-1).t >= from + 7 * DAY) return unpackTides({ ...saved, stale: true });
+    }
+    throw error;
+  }
 }
+
+async function downloadTides(station, begin) {
+  const range = `begin_date=${dateKey(begin)}&range=${TIDE_DAYS * 24}`;
+  const url = `${DATA}&product=predictions&datum=MLLW&station=${station.id}&${range}&interval=`;
+  // Subordinate stations (type S) only publish highs and lows. Reference stations also have a full curve.
+  const [hilo, curve] = await Promise.all([
+    getJSON(url + 'hilo'),
+    station.type === 'R' ? getJSON(url + '15').catch(() => null) : null,
+  ]);
+  const peaks = parseRows(hilo.predictions || []);
+  if (peaks.length < 2) throw new Error('NOAA has no predictions for this station on these dates');
+  // Minutes instead of milliseconds, and no field names, to take less room in the browser's storage.
+  return { peaks, curve: curve?.predictions ? parseRows(curve.predictions).map((p) => [p.t / MIN, p.v]) : null };
+}
+
+const unpackTides = ({ data, at, stale }) => ({
+  at,
+  stale,
+  peaks: data.peaks,
+  curve: data.curve?.map(([minutes, v]) => ({ t: minutes * MIN, v })) ?? null,
+});
 
 const point = (s) =>
   cached(`point.${s.id}`, 30 * DAY, async () => {

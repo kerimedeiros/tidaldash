@@ -13,8 +13,11 @@ export function setupFreshness() {
   setInterval(update, MIN);
   document.addEventListener('visibilitychange', update);
   addEventListener('online', () => {
+    render(); // takes the offline message away
     if (state.data.error || state.data.savedAt) load();
+    else if (!state.data.loading) refreshConditions();
   });
+  addEventListener('offline', render);
 }
 
 /** Every minute: move the "now" line. Every half hour: new weather. At midnight: everything. */

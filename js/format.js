@@ -1,5 +1,5 @@
 // Turns plain numbers into the text people read, in the units they chose.
-import { clock, fmtDate, heightAt, windMph } from './lib.js';
+import { clock, fmtDate, heightAt, localDate, windMph } from './lib.js';
 import { settings, state } from './state.js';
 
 const METERS_PER_FOOT = 0.3048;
@@ -32,6 +32,12 @@ export function timeRange(start, end) {
 
 export const shortDay = (date) => fmtDate(date, { weekday: 'short' });
 export const longDay = (date) => fmtDate(date, { weekday: 'short', month: 'short', day: 'numeric' });
+
+/** Always names the date unless it is today: "until Sat" could mean a week from now. */
+export function dateAndTime(t) {
+  const date = localDate(t, state.data.tz);
+  return date === state.data.today ? `${time(t)} today` : `${longDay(date)}, ${time(t)}`;
+}
 
 export function temperature(fahrenheit) {
   const degrees = settings.temp === 'C' ? (fahrenheit - 32) / 1.8 : fahrenheit;

@@ -3,7 +3,7 @@ import { alertBox } from './alerts.js';
 import { escape, placeName } from './html.js';
 import { buttonIcon, icon } from './icons.js';
 import { fmtDate } from './lib.js';
-import { longDay } from './format.js';
+import { dateAndTime, longDay } from './format.js';
 import { $, computer, isToday, settings, showsDetails, state } from './state.js';
 import { PINNED, WIDGETS, saveSettings } from './store.js';
 import { widgets } from './widgets/index.js';
@@ -66,10 +66,8 @@ function renderNotices(saved) {
       <button class="btn" data-act="retry">Try again</button>`),
     );
   }
-  if (data.savedAt) {
-    const date = new Date(data.savedAt).toLocaleDateString();
-    notices.push(notice(`You\u2019re offline. Showing predictions saved ${escape(date)}.`));
-  }
+  const connection = connectionMessage(data);
+  if (connection) notices.push(notice(connection));
   if (data.guessed) {
     notices.push(
       notice('The station\u2019s time zone could not be looked up, so times are estimated and may be an hour off.'),
@@ -85,6 +83,15 @@ function renderNotices(saved) {
   if (html === lastNotices) return;
   $('notices').innerHTML = html;
   lastNotices = html;
+}
+
+/** Saved tides and weather can look live, so say plainly when they are not. */
+function connectionMessage({ error, savedAt, wx }) {
+  const offline = !navigator.onLine;
+  if (!offline && !savedAt && !wx?.stale) return '';
+  const weather = wx?.at ? ` The weather was saved ${dateAndTime(wx.at)}, so it may have changed.` : '';
+  return `<span><b>${offline ? 'You\u2019re offline.' : 'Can\u2019t get the latest data.'}</b>
+    ${error ? '' : 'Tide times are saved predictions.'}${weather} New weather alerts won\u2019t show.</span>`;
 }
 
 const exampleNotice = () => `
