@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Without this line, phones shrink the page as if it were a desktop site. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TidalDash</title>
+  <meta name="description" content="A tide dashboard for beachcombers and sea glass hunters. See the best low tides for hunting, plus weather and wind.">
+  <meta name="theme-color" content="#142133">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/widgets.css">
+</head>
+<body>
+  <header class="top">
+    <h1><img src="icons/icon.svg" alt="" width="30" height="30">TidalDash</h1>
+    <div class="row">
+      <button class="btn" id="edit" aria-pressed="false">Edit</button>
+      <button class="btn" id="open-settings">Settings</button>
+    </div>
+  </header>
+
+  <nav class="controls" aria-label="Station and date">
+    <div class="row grow">
+      <button class="btn station" id="open-stations"></button>
+      <button class="btn icon" data-act="locate" aria-label="Find stations near me"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><circle cx="8" cy="8" r="1" fill="currentColor"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg></button>
+      <button class="btn icon" id="star"></button>
+    </div>
+    <div class="row">
+      <button class="btn icon" id="prev-day" aria-label="Previous day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <label class="btn date"><span id="date-label"></span><input type="date" id="date" aria-label="Choose a date"></label>
+      <button class="btn icon" id="next-day" aria-label="Next day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+      <button class="btn" id="today" hidden>Today</button>
+    </div>
+  </nav>
+  <div id="favs" class="favs" role="group" aria-label="Favorite stations"></div>
+
+  <div id="notices" role="status"></div>
+  <main>
+    <!-- The first screen: when to go, and the tide chart. Always shown. -->
+    <div id="top" class="grid"></div>
+    <button class="btn wide" id="more" aria-controls="details"></button>
+    <!-- Everything else, for people who want it. These cards can be moved, added and removed. -->
+    <div id="details"><div id="edit-bar" class="edit-bar" hidden></div><div id="grid" class="grid"></div></div>
+  </main>
+  <footer id="footer"></footer>
+
+  <dialog id="stations" aria-labelledby="stations-title">
+    <form method="dialog" class="sheet-head"><h2 id="stations-title">Choose a station</h2><button class="btn">Close</button></form>
+    <label class="field">Search by town or harbor
+      <input type="search" id="station-search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+    <label class="field">Or browse a state
+      <select id="station-state"></select></label>
+    <button class="btn wide" data-act="locate"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><circle cx="8" cy="8" r="1" fill="currentColor"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg>Find stations near me</button>
+    <p class="muted small">Only if you tap it. Your location is used once on this device, and never saved or sent.</p>
+    <div id="station-results" class="results" aria-live="polite"></div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog" class="sheet-head"><h2 id="settings-title">Settings</h2><button class="btn">Done</button></form>
+    <div id="settings-body"></div>
+    <h3>How beachcombing times are picked</h3>
+    <p class="muted">They run from 2 hours before low tide to 1 hour after, in daylight. Lower water uncovers more beach.</p>
+    <h3>Your data</h3>
+    <p class="muted">Your favorites and settings are saved in this browser only.</p>
+  </dialog>
+
+  <noscript>TidalDash needs JavaScript to download and draw the tides.</noscript>
+  <script src="vendor/astronomy.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

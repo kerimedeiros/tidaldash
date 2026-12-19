@@ -1,0 +1,7 @@
+# Mac clutter
+.DS_Store
+
+# Never upload these
+node_modules/
+.env*
+*.log

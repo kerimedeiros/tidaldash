@@ -1,0 +1,414 @@
+/* The page around the cards: header, buttons, notices, the grid, and the pop-up boxes. */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.top h1 {
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.station {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  min-width: 0;
+  color: var(--aqua);
+}
+.station span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.station svg {
+  margin-left: auto;
+}
+#star {
+  color: var(--amber);
+}
+#star[aria-pressed='true'] {
+  border-color: var(--line);
+}
+#star[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.controls > .row:last-child {
+  flex: 1 1 100%;
+}
+.date {
+  position: relative;
+  flex: 1 1 auto;
+}
+/* The real date picker sits invisibly on top of our label. */
+.date input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.date:focus-within {
+  outline: 3px solid var(--aqua);
+  outline-offset: 2px;
+}
+.date input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.favs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -14px 12px;
+  padding: 3px 14px;
+  scrollbar-width: none;
+}
+.fav {
+  flex: none;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  min-height: 44px;
+  padding: 0 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fav[aria-pressed='true'] {
+  background: var(--aqua);
+  border-color: var(--aqua);
+  color: var(--bg);
+  font-weight: 700;
+}
+.notice {
+  background: var(--notice);
+  color: var(--notice-text);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.alerts {
+  background: var(--notice);
+  color: var(--alert-text);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.alerts details + details {
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+.alerts summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.alerts summary::-webkit-details-marker {
+  display: none;
+}
+.alerts summary > svg {
+  flex: none;
+  color: var(--alert-icon);
+}
+.alerts summary > span {
+  flex: 1 1 auto;
+}
+.alerts summary > span > span {
+  opacity: 0.85;
+  margin-left: 6px;
+}
+@media (max-width: 640px) {
+  .alerts summary > span > span {
+    display: block;
+    margin-left: 0;
+    font-size: 15px;
+  }
+}
+.alerts summary > .chev {
+  color: inherit;
+}
+.alerts details[open] .chev {
+  transform: rotate(180deg);
+}
+.alerts details > div {
+  padding: 2px 14px 14px 48px;
+  max-width: 75ch;
+  display: grid;
+  gap: 8px;
+  white-space: pre-line;
+}
+.alerts p b {
+  display: block;
+}
+.alerts a {
+  color: inherit;
+  display: inline-block;
+  padding: 10px 0;
+}
+/* A warning is the most serious kind, so it gets its own color. */
+.alerts .level3 {
+  background: var(--warning);
+  color: var(--warning-text);
+}
+.alerts .level3 summary > svg:first-child {
+  color: var(--warning-icon);
+}
+.notice.example {
+  background: var(--deep);
+  color: var(--text);
+  border: 1px solid var(--line);
+  justify-content: space-between;
+}
+.edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--deep);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+/* Phone first: two columns. Number cards take one each, everything else takes both. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px 14px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.card.m,
+.card.l,
+.card.x {
+  grid-column: 1 / -1;
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 30px;
+  margin-bottom: 4px;
+}
+.card-head > svg {
+  color: var(--aqua);
+  flex: none;
+}
+.card-head h2 {
+  font-size: 15px;
+  flex: 1 1 0;
+  min-width: 68px;
+  line-height: 1.25;
+}
+.big {
+  font-size: clamp(25px, 7.4vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.sub {
+  color: var(--muted);
+  font-size: 14px;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.empty {
+  grid-column: 1 / -1;
+}
+#more {
+  background: none;
+}
+.conditions {
+  margin-bottom: 6px;
+}
+.editing #grid .card {
+  outline: 2px dashed var(--editing);
+  outline-offset: -1px;
+}
+.editing .card-tools {
+  display: flex;
+  gap: 6px;
+}
+.card.dragging {
+  opacity: 0.55;
+}
+/* touch-action: none tells the phone "I am handling this drag, do not scroll". */
+.handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Larger screens: the dashboard layout. */
+@media (min-width: 900px) {
+  body {
+    padding: 20px 32px 32px;
+  }
+  .controls > .row:last-child {
+    flex: 0 0 auto;
+  }
+  .controls > .grow {
+    flex: 0 1 auto;
+  }
+  .favs {
+    margin: 0 0 14px;
+    padding: 3px;
+    flex-wrap: wrap;
+  }
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  /* Twelve columns: number cards take three each, so four fit a row. Bigger cards take half a row. */
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  #grid .card.s {
+    grid-column: span 3;
+  }
+  #grid .card.m {
+    grid-column: span 6;
+  }
+  .card {
+    padding: 14px 18px 16px;
+  }
+  .card.x {
+    flex: 1 1 100%;
+  }
+  .card.s {
+    flex: 1 1 200px;
+  }
+  .card.m {
+    flex: 1 1 330px;
+  }
+  .card.l {
+    flex: 2 1 640px;
+  }
+}
+
+footer {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 16px;
+}
+
+/* Dialogs: a full screen on phones, a box on larger screens. */
+dialog {
+  color: inherit;
+  background: var(--bg);
+  border: 0;
+  padding: 16px max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgb(6 12 20 / 0.7);
+}
+@media (min-width: 620px) {
+  dialog {
+    width: 480px;
+    height: fit-content;
+    max-height: 80vh;
+    margin: 8vh auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.sheet-head h2 {
+  font-size: 20px;
+}
+.field {
+  display: block;
+  margin-bottom: 10px;
+}
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 0 12px;
+}
+.results {
+  margin-top: 12px;
+}
+.results button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--hair);
+  min-height: 52px;
+  padding: 8px 2px;
+  cursor: pointer;
+}
+.results h3 {
+  font-size: 15px;
+  margin: 20px 0 8px;
+}
+.results button span:last-child {
+  flex: none;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--hair);
+  padding: 8px 0;
+  margin-bottom: 0;
+}
+#settings-body {
+  margin-bottom: 18px;
+}
+#settings h3 {
+  font-size: 16px;
+  margin: 14px 0 4px;
+}

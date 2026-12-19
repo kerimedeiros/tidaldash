@@ -1,0 +1,15 @@
+{
+  "name": "tidaldash",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A tide dashboard for beachcombers and sea glass hunters. See the best low tides for hunting, plus weather and wind.",
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node --test"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "singleQuote": true
+  }
+}

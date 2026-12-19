@@ -1,0 +1,487 @@
+/* Tide chart */
+.chart-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  background: var(--deep);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 4px 0 8px;
+}
+.chart-opts label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.plot {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  flex: 1 1 auto;
+}
+.plot .y,
+.plot .area {
+  position: relative;
+  height: 270px;
+}
+/* pan-y: a finger moving up or down scrolls the page, sideways reads the chart. */
+.plot .area {
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.plot .area svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 640px) {
+  .plot .y,
+  .plot .area {
+    height: 230px;
+  }
+}
+@media (min-width: 900px) {
+  .plot {
+    grid-template-rows: 1fr 24px;
+  }
+  .plot .y,
+  .plot .area {
+    height: auto;
+    min-height: 320px;
+  }
+}
+
+.plot path {
+  stroke: none;
+  vector-effect: non-scaling-stroke;
+}
+.plot .night {
+  fill: var(--deep);
+}
+.plot .water {
+  fill: var(--water);
+}
+.plot .water.bars {
+  fill: var(--bar);
+}
+.plot .highlight {
+  fill: var(--beach);
+}
+.plot .grid-lines {
+  stroke: var(--grid);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.plot .tide-line {
+  stroke: var(--aqua);
+  stroke-width: 2.5;
+}
+
+.plot .x {
+  grid-column: 2;
+  position: relative;
+  height: 24px;
+}
+.lab {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--muted);
+  pointer-events: none;
+}
+.plot .y .lab {
+  right: 8px;
+  transform: translateY(-50%);
+}
+.plot .x .lab {
+  top: 6px;
+  transform: translateX(-50%);
+}
+.now-label {
+  top: 2px;
+  padding-left: 7px;
+  color: var(--text);
+  font-weight: 700;
+}
+.now-label.flipped {
+  padding: 0 7px 0 0;
+  transform: translateX(-100%);
+}
+.lab.peak {
+  color: var(--text);
+  text-align: center;
+  text-shadow:
+    0 0 3px var(--deep),
+    0 0 3px var(--deep),
+    0 0 5px var(--deep),
+    0 0 5px var(--deep);
+}
+.now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--text);
+  pointer-events: none;
+}
+.dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--aqua);
+  border: 2px solid var(--card);
+  pointer-events: none;
+}
+.now-height {
+  position: absolute;
+  background: var(--aqua);
+  color: var(--bg);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
+}
+/* The dot you move is white like its pop-up. The "now" dot stays aqua like its label. */
+#tip .dot {
+  background: var(--text);
+  z-index: 2;
+}
+.tip {
+  position: absolute;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  flex: 1 1 auto;
+  min-height: 250px;
+}
+.bars button {
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 24px 0 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  touch-action: manipulation;
+}
+.bars.below button {
+  gap: 26px;
+} /* room for numbers under bars that hang down */
+.bars .col {
+  position: relative;
+  flex: 1 1 auto;
+}
+.bars i,
+.bars b,
+.bars u {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+}
+.bars i {
+  background: var(--aqua-dim);
+  border-radius: 4px 4px 0 0;
+  min-height: 2px;
+}
+.bars i.neg {
+  border-radius: 0 0 4px 4px;
+}
+.bars b {
+  left: 0;
+  right: 0;
+  line-height: 20px;
+}
+.bars u {
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+.bars [aria-pressed='true'] i {
+  background: var(--aqua);
+}
+.times {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  font-size: 13px;
+}
+.times > * {
+  height: 30px;
+  display: flex;
+  align-items: center;
+}
+.times .track {
+  position: relative;
+  background: var(--deep);
+}
+.times .day {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--day);
+}
+.times .mark {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+  transform: translateX(-5px);
+}
+.times .mark.flipped {
+  flex-direction: row-reverse;
+  transform: translateX(calc(-100% + 5px));
+}
+.times .selected {
+  font-weight: 700;
+}
+.times .mark i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--aqua);
+  flex: none;
+}
+.times .ends {
+  justify-content: space-between;
+  color: var(--muted);
+}
+.list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--hair);
+  padding: 8px 0;
+  align-items: center;
+}
+.list > div > * {
+  flex: 1 1 0;
+}
+.list > div > :last-child {
+  text-align: right;
+}
+.list > div > svg {
+  flex: 0 0 22px;
+}
+.list > .water > span {
+  flex: 1 1 auto;
+}
+.list > .water > b {
+  flex: none;
+}
+.list.after-text {
+  margin-top: 10px;
+}
+.list small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.best {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.best .btn {
+  justify-self: start;
+}
+.best .days tbody td:nth-child(2) {
+  text-align: left;
+  white-space: normal;
+  line-height: 1.3;
+}
+@media (max-width: 640px) {
+  .best .days {
+    font-size: 15px;
+  }
+}
+.best caption {
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  padding-bottom: 6px;
+}
+.best > .big {
+  font-size: clamp(32px, 9vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.best .big {
+  color: var(--aqua);
+  text-wrap: balance;
+}
+.best .days th,
+.best .days td {
+  text-align: left;
+  padding: 0 8px 0 0;
+  height: 46px;
+  white-space: nowrap;
+}
+.best .days thead th {
+  height: 24px;
+}
+.best .days td:last-child,
+.best .days th:last-child {
+  text-align: right;
+  padding-right: 0;
+}
+.best .days button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 46px;
+  min-width: 46px;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+.sky {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+  margin-top: 10px;
+}
+.days {
+  width: 100%;
+  border-collapse: collapse;
+}
+.days th,
+.days td {
+  padding: 8px 0;
+  text-align: right;
+  font-weight: 400;
+}
+.days thead th {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 0 0 4px;
+}
+.days tbody tr {
+  border-top: 1px solid var(--hair);
+}
+.days th:first-child {
+  text-align: left;
+}
+.days td:nth-child(2) {
+  text-align: center;
+}
+.days td svg {
+  display: block;
+  margin: 0 auto;
+}
+.days td:last-child {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.days b {
+  font-weight: 700;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 6px 0 12px;
+}
+.hero > svg {
+  flex: none;
+}
+.hero.current > svg {
+  color: var(--aqua);
+}
+.hero .sky-now {
+  color: var(--text);
+}
+.moon {
+  stroke: none;
+}
+.moon-dark {
+  fill: var(--line);
+}
+.moon-lit {
+  fill: var(--moon);
+}
+.moon-phase {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.dial {
+  position: relative;
+  width: 100%;
+  max-width: 270px;
+  margin: 4px auto 0;
+  aspect-ratio: 1;
+}
+.dial b,
+.dial span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dial .dial-high {
+  top: 15%;
+}
+.dial .dial-low {
+  bottom: 15%;
+}
+.dial .dial-rising,
+.dial .dial-falling {
+  top: 46%;
+  color: var(--muted);
+}
+.dial .dial-rising {
+  left: 22%;
+}
+.dial .dial-falling {
+  left: 78%;
+}
+.dial-face {
+  fill: var(--deep);
+  stroke: var(--aqua);
+  stroke-width: 4;
+}
+.dial-ticks {
+  stroke: var(--tick);
+  stroke-width: 2;
+}
+.dial-hand {
+  stroke-width: 5;
+}
+.dial-pin {
+  fill: currentColor;
+}
+.dial svg {
+  width: 100%;
+  height: 100%;
+}
